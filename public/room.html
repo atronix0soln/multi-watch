@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Watchparty room</title>
+  <script>try { if (localStorage.getItem('wp.theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <meta name="theme-color" content="#17181A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Watchparty">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=DM+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/postcard.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="room-page">
+  <header class="topbar">
+    <nav class="nav topnav" aria-label="Room">
+      <a class="pnl pnl--brand" href="/" title="Home"><svg class="ic"><use href="#i-logo"/></svg>Watchparty</a>
+      <button class="pnl pnl--lnk" id="roomChip" type="button" title="Copy room code"><span class="conn" data-conn role="img" aria-label="Connecting"></span><span class="room-code" data-room-code>…</span><span class="lock-mark hidden" data-lock-mark title="Locked: no new people can join"><svg class="ic"><use href="#i-lock"/></svg><span class="sr-only">Locked</span></span></button>
+      <div class="pnl pnl--fill" aria-hidden="true"><span class="hf"></span><span class="hud nav-hud">Watchparty//Room · <span data-room-code>…</span> · <span data-people-hud>0</span> online</span></div>
+      <div class="pnl pnl--plain">
+        <button class="tog tog--theme" type="button" role="switch" aria-checked="true" aria-label="Dark theme" data-theme-switch>
+          <span class="tk"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></span>
+        </button>
+      </div>
+      <button class="pnl pnl--act hidden" id="publicBtn" type="button" title="Make a link friends anywhere can open"><svg class="ic"><use href="#i-globe"/></svg>Public link</button>
+      <button class="pnl pnl--cta" id="inviteBtn" type="button"><svg class="ic"><use href="#i-link"/></svg>Copy invite</button>
+    </nav>
+
+    <div class="mobile-head">
+      <div class="mob">
+        <div class="mfr">
+          <div class="mh">
+            <button class="msq" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><svg class="ic"><use href="#i-menu"/></svg></button>
+            <a class="mb" href="/"><span class="conn" data-conn role="img" aria-label="Connecting"></span>Watchparty</a>
+            <button class="msr" id="inviteBtnS" type="button" aria-label="Copy invite link"><svg class="ic"><use href="#i-link"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="mmenu cx hidden" id="mobileMenu">
+        <button class="mrow mrow--cur" id="roomChipM" type="button"><span>Room <span class="room-code" data-room-code>…</span><span class="lock-mark hidden" data-lock-mark title="Locked: no new people can join"><svg class="ic"><use href="#i-lock"/></svg><span class="sr-only">Locked</span></span></span><svg class="ic"><use href="#i-copy"/></svg></button>
+        <button class="mrow" id="inviteBtnM" type="button">Copy invite <svg class="ic"><use href="#i-link"/></svg></button>
+        <button class="mrow hidden" id="publicBtnM" type="button">Public invite link <svg class="ic"><use href="#i-globe"/></svg></button>
+        <div class="mrow"><span id="themeLabelM">Dark mode</span>
+          <button class="tog tog--theme" type="button" role="switch" aria-checked="true" aria-labelledby="themeLabelM" data-theme-switch>
+            <span class="tk"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col" aria-label="Player">
+      <div id="stage" class="player stage">
+        <div class="pin screen" id="screen">
+          <div id="playerHost" class="player-host"></div>
+          <div id="subtitleLayer" class="subtitle-layer"></div>
+          <button id="shield" class="shield" type="button" aria-label="Play or pause (double-click for fullscreen)"></button>
+          <div id="tapSeek" class="tap-seek hidden" aria-hidden="true"></div>
+          <div id="screenLayer" class="screen-layer hidden"><video id="screenVideo" playsinline autoplay></video></div>
+
+          <!-- Overlay controls: shown while the pointer is over the player (see room.js "overlay"). -->
+          <div class="ov-top ui" aria-hidden="true">
+            <span class="hud">Live//Room <span data-room-code>…</span></span>
+            <span class="ov-title" id="ovTitle"></span>
+          </div>
+          <button class="ov-center ui" id="centerPlay" type="button" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+          <div class="ctrl ui" id="controls">
+            <div class="seek-row">
+              <div class="range seek" id="seekWrap">
+                <div class="range-track"><div class="range-buf"></div><div class="range-fill"></div></div>
+                <input class="rg" type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
+                <div class="seek-tip tm hidden" id="seekTip">0:00</div>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <button class="ob ob--play" id="playBtn" type="button" title="Play / pause (Space)" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+              <button class="ob ob--skip" id="back10" type="button" title="Back 10s (←)" aria-label="Back 10 seconds"><svg class="ic"><use href="#i-back10"/></svg></button>
+              <button class="ob ob--skip" id="fwd10" type="button" title="Forward 10s (→)" aria-label="Forward 10 seconds"><svg class="ic"><use href="#i-fwd10"/></svg></button>
+              <div class="vol" id="volWrap">
+                <button class="ob" id="muteBtn" type="button" title="Mute (M) · volume ↑/↓" aria-label="Mute" aria-pressed="false"><svg class="ic"><use href="#i-volume"/></svg></button>
+                <div class="vol-pop" id="volPop">
+                  <div class="range vol-range">
+                    <div class="range-track"><div class="range-fill"></div></div>
+                    <input class="rg" type="range" id="volume" min="0" max="2" step="0.05" value="1" aria-label="Your volume" title="Your volume (only you) — double-click for 100%">
+                  </div>
+                  <span class="tm vol-label" id="volLabel">100%</span>
+                </div>
+              </div>
+              <span class="tm ov-time"><span id="timeNow">0:00</span><span class="ov-sep"> / </span><span id="timeDur">0:00</span></span>
+              <span class="share-chip hidden" id="shareChip"></span>
+              <span class="spacer"></span>
+              <button class="ob ob--txt hidden" id="shareStopBtn" type="button" title="Stop the screen share" aria-label="Stop the screen share"><svg class="ic"><use href="#i-stop"/></svg><span class="ob-label">Stop sharing</span></button>
+              <button class="ob sync-chip hidden" id="syncBadge" type="button" title="Sync me with the room (S)"></button>
+              <button class="ob" id="micBtn" type="button" title="Microphone (V)" aria-label="Microphone" aria-pressed="false"><svg class="ic"><use href="#i-mic-off"/></svg></button>
+              <div class="menu-wrap">
+                <button class="ob" id="subsBtn" type="button" title="Subtitles" aria-label="Subtitles" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><svg class="ic"><use href="#i-captions"/></svg></button>
+                <div class="menu hidden" id="subsMenu" role="menu" aria-label="Subtitles"></div>
+              </div>
+              <div class="menu-wrap">
+                <button class="ob ob--txt" id="qualityBtn" type="button" title="Your quality and connection (only affects you)" aria-label="Quality and connection" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-settings"/></svg><span class="ob-label" id="qualityLabel">Auto</span></button>
+                <div class="menu hidden" id="qualityMenu" role="menu" aria-label="Quality and connection"></div>
+              </div>
+              <button class="ob" id="fsBtn" type="button" title="Fullscreen (F)" aria-label="Fullscreen"><svg class="ic"><use href="#i-fullscreen"/></svg></button>
+            </div>
+          </div>
+
+          <div id="waitBanner" class="wait-banner ann hidden" role="status"></div>
+
+          <div id="emptyState" class="stage-message">
+            <div class="card stage-card">
+              <span class="hud">Signal//Idle</span>
+              <h2 class="disp">Nothing playing yet</h2>
+              <p>Paste a link from a video site, or have everyone open their own copy of a video file.</p>
+              <div class="stage-actions">
+                <button class="btn btn--s" type="button" data-open-media="link"><svg class="ic"><use href="#i-globe"/></svg>Stream a link</button>
+                <button class="btn btn--s btn--ghost" type="button" data-open-media="file"><svg class="ic"><use href="#i-folder"/></svg>Local files</button>
+                <button class="btn btn--s btn--ghost" type="button" data-share-screen><svg class="ic"><use href="#i-screen"/></svg>Share screen</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="stageMessage" class="stage-message hidden">
+            <div class="stage-card" id="stageCard">
+              <div id="stageMsgIcon"></div>
+              <h2 class="disp" id="stageMsgTitle"></h2>
+              <p id="stageMsgText"></p>
+              <div class="stage-actions" id="stageMsgActions"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="below-stage">
+        <div class="nm now-title" id="nowTitle">No video selected</div>
+        <div class="lab now-meta" id="nowMeta"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="Chat, people and media">
+      <div class="tabs" role="tablist" aria-label="Sidebar">
+        <button class="tab" type="button" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="true" aria-label="Chat" data-tab="chat"><svg class="ic"><use href="#i-chat"/></svg><span class="tab-txt">Chat</span> <span class="bubble hidden" id="chatBadge">0</span></button>
+        <button class="tab" type="button" role="tab" id="tab-people" aria-controls="panel-people" aria-selected="false" aria-label="People" tabindex="-1" data-tab="people"><svg class="ic"><use href="#i-users"/></svg><span class="tab-txt">People</span> <span class="bubble" id="peopleCount">0</span></button>
+        <button class="tab" type="button" role="tab" id="tab-media" aria-controls="panel-media" aria-selected="false" aria-label="Media" tabindex="-1" data-tab="media"><svg class="ic"><use href="#i-film"/></svg><span class="tab-txt">Media</span></button>
+        <button class="tab" type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" aria-label="History" tabindex="-1" data-tab="history"><svg class="ic"><use href="#i-history"/></svg><span class="tab-txt">History</span></button>
+      </div>
+
+      <div class="side-body card">
+        <div class="tab-panel active" data-panel="chat" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+          <div class="typing lab" id="typing"></div>
+          <div class="reply-bar hidden" id="replyBar">
+            <span class="swatch" id="replySwatch"></span>
+            <div class="reply-text"><b id="replyName"></b><span id="replyQuote"></span></div>
+            <button class="ob ob--plain" id="replyCancel" type="button" aria-label="Cancel reply"><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+          <form class="chat-form" id="chatForm" autocomplete="off">
+            <div class="srch">
+              <button type="button" class="cat" id="emojiPickBtn" aria-label="Emoji" aria-expanded="false" aria-controls="emojiPicker"><svg class="ic"><use href="#i-smile"/></svg></button>
+              <label class="sr-only" for="chatInput">Message</label>
+              <input id="chatInput" maxlength="500" placeholder="Say something…" enterkeyhint="send">
+              <button class="go" type="submit" aria-label="Send"><span class="go-text">Send</span><svg class="ic go-ic"><use href="#i-send"/></svg></button>
+            </div>
+            <div class="menu emoji-picker hidden" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
+          </form>
+        </div>
+
+        <div class="tab-panel" data-panel="people" id="panel-people" role="tabpanel" aria-labelledby="tab-people">
+          <section class="sect" id="voiceCard">
+            <h3 class="tag">Voice chat</h3>
+            <div class="voice-row">
+              <button class="btn btn--s btn--ghost" id="micBtn2" type="button" aria-pressed="false">Turn mic on</button>
+              <button class="btn btn--s btn--ghost hidden" id="micOffBtn" type="button">Turn mic off</button>
+              <div class="mic-level hidden" id="micLevelBox" title="Your microphone level">
+                <span class="lab">Your mic</span>
+                <div class="meter" id="micMeter"><i></i></div>
+              </div>
+            </div>
+            <div class="mic-warn hidden" id="micWarn" role="alert">
+              <span class="pc pc--warn"><svg class="ic"><use href="#i-warn"/></svg>No sound from your mic</span>
+              <p>We can’t hear anything from your microphone, so nobody else can either. Try:</p>
+              <ul>
+                <li>the mic-mute key on your laptop (often F4 or a key with a crossed-out mic),</li>
+                <li>Windows Settings › Privacy › Microphone: turn on “Let desktop apps access your microphone”,</li>
+                <li>or another microphone:</li>
+              </ul>
+              <button class="btn btn--s btn--sec" id="micNextBtn" type="button"><svg class="ic"><use href="#i-mic"/></svg>Try another mic</button>
+            </div>
+            <div class="setting setting--stack">
+              <span id="voiceVolLbl"><b>Everyone’s voices</b><small>Only changes what you hear</small></span>
+              <div class="voice-slider">
+                <svg class="ic"><use href="#i-headphones"/></svg>
+                <div class="range range--info">
+                  <div class="range-track"><div class="range-fill"></div></div>
+                  <input class="rg" type="range" id="voiceVol" min="0" max="2" step="0.05" value="1" aria-labelledby="voiceVolLbl">
+                </div>
+                <span class="tm" id="voiceVolLabel">100%</span>
+              </div>
+            </div>
+            <div class="setting setting--stack">
+              <span id="micModeLabel"><b>How your mic works</b><small>Push to talk: hold V (or hold the mic button) while you speak</small></span>
+              <div class="seg" role="group" aria-labelledby="micModeLabel" id="micMode">
+                <button type="button" data-mode="open" aria-pressed="true">Open mic</button>
+                <button type="button" data-mode="ptt" aria-pressed="false">Push to talk</button>
+              </div>
+            </div>
+            <div class="setting setting--stack">
+              <span id="micDevLabel"><b>Microphone</b><small>Only changes which mic you use</small></span>
+              <div class="menu-wrap mic-pick">
+                <button class="btn btn--s btn--ghost" id="micDevBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-describedby="micDevLabel">Default microphone</button>
+                <div class="menu hidden" id="micDevMenu" role="menu" aria-label="Microphone"></div>
+              </div>
+            </div>
+            <div class="setting">
+              <span id="muteAllLabel"><b>Mute all voices</b><small>Only for you — others still hear each other</small></span>
+              <button class="tog" type="button" role="switch" id="voiceMuteAll" aria-checked="false" aria-labelledby="muteAllLabel"><span class="tl on">On</span><span class="tl off">Off</span><span class="tk"></span></button>
+            </div>
+            <p class="hint" id="voiceHint">Use headphones so others don't hear the movie through your mic. Each person's volume can be changed below.</p>
+          </section>
+
+          <section class="sect">
+            <h3 class="tag">People</h3>
+            <ul class="people" id="peopleList" aria-label="People in the room"></ul>
+          </section>
+
+          <section class="sect" id="settingsCard">
+            <h3 class="tag">Room settings</h3>
+            <div class="setting setting--stack">
+              <span id="controlLabel"><b>Who can play / pause / seek</b><small>and choose the video</small></span>
+              <div class="seg" role="group" aria-labelledby="controlLabel" id="controlMode">
+                <button type="button" data-mode="all" aria-pressed="true">Everyone</button>
+                <button type="button" data-mode="owner" aria-pressed="false">Only owner</button>
+              </div>
+            </div>
+            <div class="setting">
+              <span id="waitLabel"><b>Pause for buffering</b><small>Wait until everyone has loaded</small></span>
+              <button class="tog" type="button" role="switch" id="waitForAll" aria-checked="true" aria-labelledby="waitLabel"><span class="tl on">On</span><span class="tl off">Off</span><span class="tk"></span></button>
+            </div>
+            <div class="setting">
+              <span id="lockLabel"><b>Lock the room</b><small>No new people can join. Anyone who's been here can still come back.</small></span>
+              <button class="tog" type="button" role="switch" id="lockRoom" aria-checked="false" aria-labelledby="lockLabel"><span class="tl on">On</span><span class="tl off">Off</span><span class="tk"></span></button>
+            </div>
+            <p class="hint" id="settingsHint"></p>
+          </section>
+        </div>
+
+        <div class="tab-panel" data-panel="media" id="panel-media" role="tabpanel" aria-labelledby="tab-media">
+          <section class="sect" id="linkCard">
+            <h3 class="tag">Stream from a website</h3>
+            <p class="hint">Paste a page link (or a direct .m3u8 / .mpd / .mp4 link). YouTube and Vimeo links play in their own player for everyone. For other sites Watchparty finds the video stream on the page, like CatCatch, and everyone streams it straight from the site. Subtitles on the page come along too.</p>
+            <form class="srch media-form" id="linkForm">
+              <span class="lead"><svg class="ic"><use href="#i-search"/></svg></span>
+              <label class="sr-only" for="linkInput">Page or video link</label>
+              <input id="linkInput" placeholder="https://…" inputmode="url">
+              <button class="go" id="findBtn" type="submit">Find</button>
+            </form>
+            <div class="find-status" id="findStatus" role="status"></div>
+            <button class="btn btn--s btn--sec deep-btn hidden" id="deepBtn" type="button"><svg class="ic"><use href="#i-search"/></svg>Scan deeper</button>
+            <div class="page-extras" id="pageExtras"></div>
+            <ul class="results" id="results"></ul>
+          </section>
+
+          <section class="sect" id="magnetCard">
+            <h3 class="tag">Stream a torrent (magnet link)</h3>
+            <div id="magnetHost" class="host-only hidden">
+              <p class="hint">Paste a magnet link. This PC downloads the video and streams it to everyone while it downloads; subtitle files in the torrent come along. Only stream torrents you’re allowed to share: while it plays, this PC also uploads pieces to other people.</p>
+              <form class="srch media-form" id="magnetForm">
+                <span class="lead"><svg class="ic"><use href="#i-magnet"/></svg></span>
+                <label class="sr-only" for="magnetInput">Magnet link</label>
+                <input id="magnetInput" placeholder="magnet:?xt=urn:btih:…" autocomplete="off" spellcheck="false">
+                <button class="go" id="magnetBtn" type="submit">Open</button>
+              </form>
+              <div class="find-status" id="magnetStatus" role="status"></div>
+              <div class="page-extras" id="magnetExtras"></div>
+              <ul class="results" id="magnetResults"></ul>
+            </div>
+            <p class="hint" id="magnetGuest">Only the computer running Watchparty can open magnet links, because it’s the one downloading. Ask the host to paste it.</p>
+          </section>
+
+          <section class="sect" id="captureCard">
+            <h3 class="tag">Capture from a window</h3>
+            <div id="captureHost" class="hidden">
+              <p class="hint">For pages the scan can't crack. Opens a real browser window on this PC: go to the video, close any ads and press play. Every stream the page loads shows up here, like CatCatch.</p>
+              <form class="srch media-form" id="captureForm">
+                <span class="lead"><svg class="ic"><use href="#i-globe"/></svg></span>
+                <label class="sr-only" for="captureInput">Starting link (optional)</label>
+                <input id="captureInput" placeholder="https://… (optional)" inputmode="url">
+                <button class="go" id="captureBtn" type="submit">Open</button>
+              </form>
+              <div class="find-status" id="captureStatus" role="status"></div>
+              <ul class="results" id="captureResults"></ul>
+            </div>
+            <p class="hint" id="captureGuest">Only the host (the PC running Watchparty) can open a capture window. If a page doesn't work for you, ask them to capture it.</p>
+          </section>
+
+          <section class="sect" id="shareCard">
+            <h3 class="tag">Share your screen</h3>
+            <p class="hint" id="shareHint">Show everyone a browser tab, a window or your whole screen, for anything Watchparty can't stream. The video pauses while you share. For sound, tick “Share tab audio” (or “Share system audio”) in the box that pops up.</p>
+            <button class="btn btn--s btn--info file-btn" id="shareBtn" type="button"><svg class="ic"><use href="#i-screen"/></svg>Share your screen</button>
+          </section>
+
+          <section class="sect" id="fileCard">
+            <h3 class="tag">Your own files (synced)</h3>
+            <p class="hint">Everyone opens their own copy of the same video. Quality can differ (1080p for you, 480p for a friend); only the length has to match.</p>
+            <div class="room-file" id="roomFileInfo"></div>
+            <label class="btn btn--info btn--s file-btn">
+              <input type="file" id="fileInput" accept="video/*,.mkv,.avi,.mov,.m4v,.webm,.ts">
+              <svg class="ic"><use href="#i-folder"/></svg>Choose video file
+            </label>
+            <div class="my-file" id="myFileInfo"></div>
+          </section>
+
+          <section class="sect" id="subsCard">
+            <h3 class="tag">Subtitles</h3>
+            <div class="sub-row">
+              <label class="btn btn--s btn--ghost file-btn">
+                <input type="file" id="subInput" accept=".srt,.vtt,.ass,.ssa,text/vtt">
+                Load .srt / .vtt / .ass
+              </label>
+              <button class="btn btn--s" id="shareSubBtn" type="button" disabled>Share with room</button>
+            </div>
+            <div class="sub-info" id="subInfo">No subtitles loaded.</div>
+            <div class="sub-row">
+              <span class="lab">Delay</span>
+              <button class="btn btn--s btn--ghost" id="subMinus" type="button" aria-label="Subtitles 0.5 seconds earlier">−0.5s</button>
+              <span id="subOffset" class="tm">0.0s</span>
+              <button class="btn btn--s btn--ghost" id="subPlus" type="button" aria-label="Subtitles 0.5 seconds later">+0.5s</button>
+            </div>
+            <div class="sub-row">
+              <span class="lab">Size</span>
+              <button class="btn btn--s btn--ghost" id="subSmaller" type="button" aria-label="Smaller subtitles">A−</button>
+              <button class="btn btn--s btn--ghost" id="subBigger" type="button" aria-label="Bigger subtitles">A+</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="tab-panel" data-panel="history" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+          <section class="sect">
+            <h3 class="tag">Continue watching</h3>
+            <p class="hint">Everything you watch is remembered here, with where you stopped. Pick one to carry on from that spot with whoever is in the room. Saved only on this device.</p>
+            <ul class="results history" id="historyList"></ul>
+            <p class="hint hidden" id="historyEmpty">Nothing yet. Videos you watch in any room show up here.</p>
+            <button class="btn btn--s btn--ghost hist-clear hidden" id="historyClear" type="button"><svg class="ic"><use href="#i-trash"/></svg>Clear history</button>
+          </section>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal hidden" id="nameModal">
+    <form class="dialog" id="nameForm">
+      <span class="hud">Watchparty//Join</span>
+      <h2 class="disp" id="nameTitle">Join the party</h2>
+      <div class="srch">
+        <span class="lead"><svg class="ic"><use href="#i-user"/></svg></span>
+        <label class="sr-only" for="nameField">Your name</label>
+        <input id="nameField" maxlength="24" placeholder="Your name" required>
+      </div>
+      <p class="form-error" id="nameError" role="alert"></p>
+      <button class="btn btn--l btn--block" id="nameSubmit" type="submit">Join room</button>
+      <button class="btn btn--l btn--block btn--ghost hidden" id="nameCancel" type="button">Cancel</button>
+    </form>
+  </div>
+
+  <div class="modal hidden" id="fatalModal">
+    <div class="dialog" role="alertdialog" aria-labelledby="fatalTitle" aria-describedby="fatalText">
+      <div id="fatalIcon"></div>
+      <h2 class="disp" id="fatalTitle"></h2>
+      <p id="fatalText"></p>
+      <a class="btn btn--l btn--block" href="/">Back to home</a>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/room.js"></script>
+</body>
+</html>

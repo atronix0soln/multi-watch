@@ -1,0 +1,23 @@
+{
+  "name": "multi-watch",
+  "version": "1.0.0",
+  "description": "Self-hosted watch party: synced playback of web streams, torrents, screen shares, and local files, with chat and voice chat.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cloudflared": "^0.7.1",
+    "express": "^4.21.2",
+    "puppeteer-core": "^24.10.0",
+    "socket.io": "^4.8.1",
+    "webtorrent": "^3.0.21"
+  },
+  "overrides": {
+    "webrtc-polyfill": "file:./server/vendor/webrtc-none"
+  }
+}

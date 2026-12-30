@@ -1,0 +1,8 @@
+{
+  "name": "webrtc-polyfill",
+  "version": "1.2.2-none",
+  "description": "Stand-in for webrtc-polyfill: Watchparty's torrent client doesn't use WebRTC peers, so the native node-datachannel module (whose install script npm blocks) isn't needed.",
+  "type": "module",
+  "exports": "./index.js",
+  "license": "MIT"
+}

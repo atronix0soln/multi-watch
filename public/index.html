@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Watchparty</title>
+  <meta name="description" content="Watch videos together, perfectly in sync, with chat and voice.">
+  <script>try { if (localStorage.getItem('wp.theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <meta name="theme-color" content="#17181A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Watchparty">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=DM+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/postcard.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="landing">
+  <header class="landing-head">
+    <nav class="nav" aria-label="Site">
+      <a class="pnl pnl--brand" href="/"><svg class="ic"><use href="#i-logo"/></svg>Watchparty</a>
+      <div class="pnl pnl--fill" aria-hidden="true"><span class="hf"></span><span class="hud nav-hud">Watchparty//Sync · Chat · Voice</span></div>
+      <div class="pnl pnl--plain">
+        <button class="tog tog--theme" type="button" role="switch" aria-checked="true" aria-label="Dark theme" data-theme-switch>
+          <span class="tk"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="landing-wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="hud">Signal//Watch party · No sign-up</span>
+        <h1 class="ttl hero-title">Watch together</h1>
+        <p class="disp hero-sub">Same moment. Every screen.</p>
+        <p class="hero-lead">Paste a link from almost any video site, or have everyone open their own copy of a movie. When anyone plays, pauses or skips, it happens for the whole room. If someone's video is still loading, everyone waits for them.</p>
+
+        <form id="startForm" class="card start-card" autocomplete="off">
+          <div class="field">
+            <label class="lab" for="nameInput">Your name</label>
+            <div class="srch">
+              <span class="lead"><svg class="ic"><use href="#i-user"/></svg></span>
+              <input id="nameInput" maxlength="24" placeholder="e.g. Sam" autocomplete="nickname" enterkeyhint="go" required>
+            </div>
+          </div>
+          <button class="btn btn--l btn--block" id="createBtn" type="submit"><svg class="ic"><use href="#i-plus"/></svg>Create a room</button>
+          <div class="divider"><span class="lab">or join one</span></div>
+          <div class="field">
+            <label class="lab" for="codeInput">Room code or invite link</label>
+            <div class="srch">
+              <span class="lead"><svg class="ic"><use href="#i-link"/></svg></span>
+              <input id="codeInput" maxlength="200" placeholder="ABC123" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+              <button class="go" id="joinBtn" type="button">Join</button>
+            </div>
+          </div>
+          <p id="formError" class="form-error" role="alert"></p>
+        </form>
+
+        <!-- Only shown on the computer running Watchparty (see home.js). -->
+        <section class="card public-card hidden" id="publicCard" aria-labelledby="publicTitle">
+          <h2 class="tag" id="publicTitle">Public link</h2>
+          <p class="hint" id="publicHint">For friends who aren’t on your Wi-Fi. Turn it on before you invite them; it takes about a minute.</p>
+          <div class="public-status" id="publicStatus" role="status"></div>
+          <div class="srch hidden" id="publicUrlRow">
+            <span class="lead"><svg class="ic"><use href="#i-globe"/></svg></span>
+            <input id="publicUrl" readonly aria-label="Public link" spellcheck="false">
+            <button class="go" id="publicCopy" type="button">Copy</button>
+          </div>
+          <div class="public-actions">
+            <button class="btn btn--s btn--info" id="publicOn" type="button"><svg class="ic"><use href="#i-globe"/></svg>Turn on public link</button>
+            <button class="btn btn--s btn--ghost hidden" id="publicOff" type="button">Turn off</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- A drawn room, to show what Watchparty looks like. Decorative only. -->
+      <div class="mock" aria-hidden="true">
+        <div class="player mock-player">
+          <div class="pin">
+            <div class="mock-sky"><span class="mock-sun"></span></div>
+            <div class="mock-floor"></div>
+            <div class="ov-top">
+              <span class="hud">Live//Room K7Q2XM</span>
+              <span class="ov-title">Movie night</span>
+            </div>
+            <span class="caption mock-cap">Is everyone seeing this?</span>
+            <div class="ctrl">
+              <div class="seek-row">
+                <div class="range seek" style="--p:.42; --buf:58%"><div class="range-track"><div class="range-buf"></div><div class="range-fill"></div></div></div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ob ob--play"><svg class="ic"><use href="#i-pause"/></svg></span>
+                <span class="ob ob--skip"><svg class="ic"><use href="#i-back10"/></svg></span>
+                <span class="ob ob--skip"><svg class="ic"><use href="#i-fwd10"/></svg></span>
+                <span class="tm ov-time">41:12<span class="ov-sep"> / </span>1:38:20</span>
+                <span class="spacer"></span>
+                <span class="pc pc--ok mock-sync"><svg class="ic"><use href="#i-check"/></svg>In sync</span>
+                <span class="ob mock-hide-s"><svg class="ic"><use href="#i-captions"/></svg></span>
+                <span class="ob"><svg class="ic"><use href="#i-fullscreen"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mock-chat">
+          <div class="chat-sys chat-sys--seek"><svg class="ic"><use href="#i-fwd10"/></svg>Priya skipped ahead 30 s</div>
+          <div class="chat-msg">
+            <div class="chat-meta"><span class="swatch mock-c1"></span><b>Priya</b><span>21:04</span></div>
+            <div class="chat-bubble">the opening is too slow 😅</div>
+          </div>
+          <div class="chat-msg mine">
+            <div class="chat-meta"><b>You</b><span>21:04</span></div>
+            <div class="chat-bubble">ok but this part 🔥</div>
+          </div>
+        </div>
+
+        <div class="card mock-people">
+          <span class="lab">People · 3</span>
+          <div class="mock-person"><span class="avatar mock-c1">P</span><span class="mock-name">Priya<small>ready · direct</small></span></div>
+          <div class="mock-person"><span class="avatar-wrap speaking"><span class="avatar mock-c2">L</span></span><span class="mock-name">Leo<small>talking</small></span></div>
+          <div class="mock-person"><span class="avatar mock-c3">S</span><span class="mock-name">Sam<small>own file · 1080p</small></span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="land-sect" aria-labelledby="howTitle">
+      <h2 class="tag" id="howTitle">How it works</h2>
+      <ol class="steps">
+        <li class="pcard"><span class="step-num">01</span><h3 class="nm">Create a room</h3><p>Type your name and press Create. You get a room with its own short code.</p></li>
+        <li class="pcard"><span class="step-num">02</span><h3 class="nm">Invite friends</h3><p>Send the invite link. Friends on your Wi-Fi can use it straight away; for everyone else, turn on the public link.</p></li>
+        <li class="pcard"><span class="step-num">03</span><h3 class="nm">Press play</h3><p>Paste a video link or pick a file. Play, pause and skips happen for everyone at once.</p></li>
+      </ol>
+    </section>
+
+    <section class="land-sect" aria-labelledby="featTitle">
+      <h2 class="tag" id="featTitle">What you can do</h2>
+      <ul class="features">
+        <li class="pcard"><span class="feat-ic"><svg class="ic"><use href="#i-globe"/></svg></span><h3 class="nm">Almost any site</h3><p>YouTube and Vimeo play in their own player. On other sites Watchparty finds the video and its subtitles. The host can also open magnet links.</p></li>
+        <li class="pcard"><span class="feat-ic"><svg class="ic"><use href="#i-folder"/></svg></span><h3 class="nm">Your own files</h3><p>Everyone opens their own copy, in any quality. Only the length has to match.</p></li>
+        <li class="pcard"><span class="feat-ic"><svg class="ic"><use href="#i-clock"/></svg></span><h3 class="nm">Nobody falls behind</h3><p>If someone’s video is loading, the room waits for them, and everyone carries on together.</p></li>
+        <li class="pcard"><span class="feat-ic"><svg class="ic"><use href="#i-mic"/></svg></span><h3 class="nm">Talk and chat</h3><p>Voice chat with a volume for each person, plus chat with replies. Your volume and quality are yours alone.</p></li>
+        <li class="pcard"><span class="feat-ic"><svg class="ic"><use href="#i-screen"/></svg></span><h3 class="nm">Share your screen</h3><p>For anything else, show everyone a tab, a window or your whole screen.</p></li>
+        <li class="pcard"><span class="feat-ic"><svg class="ic"><use href="#i-history"/></svg></span><h3 class="nm">Continue later</h3><p>Watchparty remembers where you stopped, so you can pick up from there with anyone.</p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="landing-foot">
+    <span class="lab">Runs on this computer · No accounts · Rooms close 10 minutes after everyone leaves</span>
+  </footer>
+
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

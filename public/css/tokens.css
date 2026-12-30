@@ -1,0 +1,186 @@
+/* Postcard UI Kit tokens (claude.ai canvas "Postcard UI Kit", the updated chamfer/neon
+   version). Values are copied from the artboards' :root blocks:
+     light = Buttons / Controls / Title Bars / Video Player
+     dark  = the "· Dark" artboards, applied under [data-theme="dark"]
+   Components (postcard.css) and layout (app.css) use only these variables. Roles marked
+   "added" are ours (status colours, the scrim behind the overlay player controls…). */
+
+:root {
+  /* ----- raw palette (only the theme-specific button variants in postcard.css use these) ----- */
+  --pc-c-newsprint: #F6F2DF;
+  --pc-c-ink: #1D2B3A;
+  --pc-c-red: #C92E1A;
+  --pc-c-marigold: #F6B52E;
+  --pc-c-sky: #5CB9DD;
+  --pc-c-void: #17181A;
+  --pc-c-graphite: #222427;
+  --pc-c-slate: #484C51;
+  --pc-c-frost: #F2F3F4;
+  --pc-c-volt: #00FF43;
+  --pc-c-volt-hi: #5BFF82;
+  --pc-c-cyan: #2FD6FF;
+  --pc-c-amber: #FFC23D;
+  --pc-c-line: #757679;
+  --pc-c-volt-glow: rgba(0, 255, 67, .45);
+  --pc-c-cyan-glow: rgba(47, 214, 255, .5);
+  --pc-c-amber-glow: rgba(255, 194, 61, .45);
+  --pc-c-frost-glow: rgba(242, 243, 244, .35);
+
+  /* ----- type ----- */
+  --pc-font-display: 'Chakra Petch', 'Impact', sans-serif;
+  --pc-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --pc-font-body: 'DM Sans', system-ui, sans-serif;
+
+  /* ----- light (Newsprint · Ink · Postbox Red · Marigold · Thames Sky) ----- */
+  --pc-page: #F6F2DF;
+  --pc-panel: #F6F2DF;
+  --pc-field: #E9E6D5;
+  --pc-grid: rgba(29, 43, 58, .06);
+  --pc-scan: rgba(29, 43, 58, .04);
+  --pc-txt: #1D2B3A;
+  --pc-head: #1D2B3A;
+  --pc-mute: #4F5C69;
+  --pc-edge: #1D2B3A;
+  --pc-tec: #1D2B3A;         /* edge of titles and the player frame */
+  --pc-ink: #1D2B3A;
+  --pc-paper: #F6F2DF;
+  --pc-pri: #C92E1A;
+  --pc-onpri: #F6F2DF;
+  --pc-sec: #F6B52E;
+  --pc-onsec: #1D2B3A;
+  --pc-info: #5CB9DD;
+  --pc-oninfo: #1D2B3A;
+  --pc-sel: #F6B52E;
+  --pc-onsel: #1D2B3A;
+  --pc-acct: #1D2B3A;
+  --pc-focus: #C92E1A;
+  /* shadow: offset x/y + blur at rest, on hover, when pressed; --pc-gl is its colour */
+  --pc-ox: 3px;
+  --pc-oy: 3px;
+  --pc-bl: 0px;
+  --pc-hx: 5px;
+  --pc-hy: 5px;
+  --pc-hb: 0px;
+  --pc-pb: 0px;
+  --pc-gl: #1D2B3A;
+  --pc-tbl: 0px;
+  --pc-tts: none;            /* title text shadow (a cyan/coral split in dark) */
+  --pc-cs: rgba(29, 43, 58, .16);
+  --pc-tg: 0px;              /* glow radius on small accents */
+  --pc-ps: 7px 7px 0 rgba(29, 43, 58, .16);
+  --pc-dfg: rgba(29, 43, 58, .45);
+  --pc-dec: rgba(29, 43, 58, .35);
+  --pc-hatch: repeating-linear-gradient(135deg, rgba(29, 43, 58, .2) 0 2px, transparent 2px 7px);
+  --pc-tint: rgba(29, 43, 58, .1);
+  --pc-on: #5CB9DD;          /* switch on */
+  --pc-econ: #1D2B3A;
+  --pc-ontxt: #1D2B3A;
+  --pc-tkoff: #1D2B3A;
+  --pc-tkon: #1D2B3A;
+  --pc-sun: #F6B52E;
+  --pc-hbg: #F6B52E;         /* hover fill / text / edge */
+  --pc-hfg: #1D2B3A;
+  --pc-hec: #1D2B3A;
+  --pc-cur: #1D2B3A;         /* current / selected item */
+  --pc-oncur: #F6B52E;
+  --pc-rule: #1D2B3A;
+  --pc-hatbg: #F6B52E;
+  --pc-hatfg: rgba(29, 43, 58, .55);
+
+  /* ----- added roles ----- */
+  --pc-ok: #5CB9DD;
+  --pc-onok: #1D2B3A;
+  --pc-warn: #F6B52E;
+  --pc-onwarn: #1D2B3A;
+  --pc-bad: #C92E1A;
+  --pc-onbad: #F6F2DF;
+  --pc-bad-text: #C92E1A;
+  --pc-scrim: rgba(29, 43, 58, .6);
+  --pc-screen: #000000;
+  /* the overlay player bar sits on video, so it is dark in both themes */
+  --pc-ui-scrim: rgba(17, 18, 20, .78);
+  --pc-ui-fg: #F2F3F4;
+  --pc-ui-mute: #C2C4C8;
+  --pc-ui-edge: rgba(242, 243, 244, .55);
+  --pc-ui-field: rgba(242, 243, 244, .14);
+  --pc-ui-hover: rgba(242, 243, 244, .16);
+  --pc-ui-acc: #F6B52E;      /* seek fill and pressed buttons over video */
+  --pc-onui-acc: #1D2B3A;
+  --pc-caption-bg: rgba(0, 0, 0, .78);
+  --pc-caption-fg: #F2F3F4;
+  --pc-member-fg: #1D2B3A;   /* text on member colours (all light pastels) */
+  /* three of the server's member colours, for the drawn room on the landing page */
+  --pc-m1: #FFA94D;
+  --pc-m2: #4DABF7;
+  --pc-m3: #DA77F2;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* ----- dark (Void · Graphite · Slate · Mist · Frost · Volt · Cyan · Amber · Coral · Line) ----- */
+  --pc-page: #17181A;
+  --pc-panel: #222427;
+  --pc-field: #17181A;
+  --pc-grid: rgba(194, 196, 200, .05);
+  --pc-scan: rgba(0, 0, 0, .16);
+  --pc-txt: #C2C4C8;
+  --pc-head: #F2F3F4;
+  --pc-mute: #A0A2A5;
+  --pc-edge: #757679;
+  --pc-tec: #00FF43;
+  --pc-ink: #17181A;
+  --pc-paper: #F2F3F4;
+  --pc-pri: #00FF43;
+  --pc-onpri: #17181A;
+  --pc-sec: #484C51;
+  --pc-onsec: #F2F3F4;
+  --pc-info: #2FD6FF;
+  --pc-oninfo: #17181A;
+  --pc-sel: #484C51;
+  --pc-onsel: #F2F3F4;
+  --pc-acct: #00FF43;
+  --pc-focus: #2FD6FF;
+  --pc-ox: 0px;
+  --pc-oy: 0px;
+  --pc-bl: 5px;
+  --pc-hx: 0px;
+  --pc-hy: 0px;
+  --pc-hb: 16px;
+  --pc-pb: 4px;
+  --pc-gl: rgba(0, 255, 67, .5);
+  --pc-tbl: 16px;
+  --pc-tts: 1.5px 0 rgba(47, 214, 255, .85), -1.5px 0 rgba(255, 92, 108, .85);
+  --pc-cs: transparent;
+  --pc-tg: 8px;
+  --pc-ps: 0px 0px 22px rgba(0, 255, 67, .18);
+  --pc-dfg: rgba(194, 196, 200, .42);
+  --pc-dec: rgba(194, 196, 200, .3);
+  --pc-hatch: repeating-linear-gradient(135deg, rgba(194, 196, 200, .16) 0 2px, transparent 2px 7px);
+  --pc-tint: rgba(255, 255, 255, .08);
+  --pc-on: #00FF43;
+  --pc-econ: #00FF43;
+  --pc-ontxt: #17181A;
+  --pc-tkoff: #C2C4C8;
+  --pc-tkon: #17181A;
+  --pc-sun: #FFC23D;
+  --pc-hbg: #2E3135;
+  --pc-hfg: #00FF43;
+  --pc-hec: #00FF43;
+  --pc-cur: #2FD6FF;
+  --pc-oncur: #17181A;
+  --pc-rule: rgba(194, 196, 200, .3);
+  --pc-hatbg: #17181A;
+  --pc-hatfg: rgba(0, 255, 67, .55);
+
+  --pc-ok: #00FF43;
+  --pc-onok: #17181A;
+  --pc-warn: #FFC23D;
+  --pc-onwarn: #17181A;
+  --pc-bad: #FF5C6C;
+  --pc-onbad: #17181A;
+  --pc-bad-text: #FF5C6C;
+  --pc-scrim: rgba(23, 24, 26, .8);
+  --pc-ui-acc: #00FF43;
+  --pc-onui-acc: #17181A;
+  color-scheme: dark;
+}
